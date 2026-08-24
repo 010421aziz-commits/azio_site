@@ -1,0 +1,4 @@
+ALTER TABLE "DailyRoutine"
+  ALTER COLUMN "time" DROP NOT NULL,
+  ALTER COLUMN "title" DROP NOT NULL,
+  ADD COLUMN "icon" TEXT DEFAULT 'clock';

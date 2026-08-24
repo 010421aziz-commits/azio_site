@@ -38,9 +38,10 @@ model Program {
 
 model DailyRoutine {
   id          Int      @id @default(autoincrement())
-  time        String
-  title       String
+  time        String?
+  title       String?
   description String?
+  icon        String?  @default("clock")
   order       Int      @default(0)
   createdAt   DateTime @default(now())
 }

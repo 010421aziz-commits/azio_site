@@ -3,13 +3,14 @@
 export const dynamic = 'force-dynamic';
 
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronRight, Clock3, Instagram, Landmark, Languages, MapPin, MessageCircle, MoonStar, Phone, ScrollText, ShieldCheck, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Check, ChevronRight, Instagram, Landmark, Languages, MapPin, MessageCircle, MoonStar, Phone, ScrollText, ShieldCheck, Sparkles, Users, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Navbar } from '@/components/navbar';
 import { SectionHeading } from '@/components/section-heading';
 import { Gallery } from '@/components/gallery';
 import { ContactForm } from '@/components/contact-form';
 import { IslamicStars } from '@/components/islamic-stars';
+import { getRoutineIcon } from '@/lib/routine-icons';
 
 const reveal      = { initial: { opacity: 0, y: 30 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.15 }, transition: { duration: 0.7, ease: [0.22,1,0.36,1] } };
 const revealLeft  = { initial: { opacity: 0, x: -40 }, whileInView: { opacity: 1, x: 0 }, viewport: { once: true, amount: 0.2 }, transition: { duration: 0.7, ease: [0.22,1,0.36,1] } };
@@ -29,7 +30,7 @@ const fallbackPrograms: { title: string; description: string; topics: string[]; 
   { title: 'Диний сабактар', description: 'Негизги ислам илимдери.', topics: ['Фикх','Акыда','Хадис','Сира','Тафсир'], icon: Landmark },
 ];
 type Teacher = { name: string; position: string; description: string; image: string; pos: string };
-type DailyRoutine = { id: number; time: string; title: string; description?: string | null; order: number };
+type DailyRoutine = { id: number; time?: string | null; title?: string | null; description?: string | null; icon?: string | null; order: number };
 const fallbackTeachers: Teacher[] = [];
 const fallbackSettings = { heroLocation: 'БИШКЕК · КЫРГЫЗСТАН', heroTitle: 'Куран Академия', heroSubtitle: 'Куран жаттоо жана ижаза алуу медресеси', heroDescription: 'Куранды туура окууну, жаттоону жана ижаза алуу жолун үйрөтүүчү заманбап медресе.', heroImage: '', aboutTitle: 'Курандын нуру менен тарбияланган муун', aboutText: 'Куран Академия — Куран жаттоо жана ижаза берүү багытындагы медресе.\nМаксатыбыз — Куранды туура окуган, жаттаган, адеп-ахлакка тарбияланган жана пайдалуу илимге ээ болгон муунду тарбиялоо.', featuresTitle: 'Илим, адеп жана ишеним бир жерде', programsTitle: 'Ар бир кадам үчүн так программа', teachersTitle: 'Илимди аманат катары жеткирген устаздар', galleryTitle: 'Галерея', contactTitle: 'Сизди Академияда күтөбүз', logo: '', aboutImage: '', stats: [{ value: '500+', label: 'Окуучу' }, { value: '10+', label: 'Устаз' }, { value: '5', label: 'Программа' }, { value: '100%', label: 'Берилгендик' }] };
 
@@ -198,7 +199,16 @@ export default function Home() {
       <section id="routine" className="section bg-cream-2">
         <div className="container-x">
           <SectionHeading center eyebrow="Күнүмдүк жашоо" title="Медресенин күн тартиби" copy="Ар бир күн билим, ибадат жана тарбия менен тартиптүү өтөт." />
-          {routine.length > 0 ? <div className="mx-auto grid max-w-4xl gap-3">{routine.map((item, index) => <motion.article key={item.id} {...reveal} transition={{ ...reveal.transition, delay: index * 0.06 }} className="grid gap-4 rounded-2xl border border-gold/15 bg-white p-5 shadow-card sm:grid-cols-[110px_1fr] sm:items-center"><div className="flex items-center gap-3 font-bold text-gold"><Clock3 size={20} /><time>{item.time}</time></div><div><h3 className="font-semibold text-navy">{item.title}</h3>{item.description && <p className="mt-1 text-sm leading-6 text-slate-500">{item.description}</p>}</div></motion.article>)}</div> : <p className="py-8 text-center text-sm text-slate-400">Күн тартиби жакында кошулат.</p>}
+          {routine.length > 0 ? <div className="mx-auto grid max-w-4xl gap-4 sm:grid-cols-2">{routine.map((item, index) => { const Icon = getRoutineIcon(item.icon); return <motion.article key={item.id} {...reveal} transition={{ ...reveal.transition, delay: index * 0.06 }} className="group flex items-start gap-4 rounded-2xl border border-gold/15 bg-white p-5 shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-gold">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-navy/8 text-navy transition-colors group-hover:bg-gold/15 group-hover:text-gold" style={{ background: 'rgba(15,59,120,0.08)' }}><Icon size={22} /></span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                {item.time && <span className="rounded-full bg-gold/15 px-3 py-1 text-xs font-bold text-gold">{item.time}</span>}
+                {item.title && <h3 className="font-bold text-navy">{item.title}</h3>}
+              </div>
+              {item.description && <p className="mt-2 text-sm leading-6 text-slate-500">{item.description}</p>}
+            </div>
+          </motion.article>; })}</div> : <p className="py-8 text-center text-sm text-slate-400">Күн тартиби жакында кошулат.</p>}
         </div>
       </section>
 

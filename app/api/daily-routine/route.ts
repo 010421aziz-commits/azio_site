@@ -5,9 +5,10 @@ import { apiErrorResponse } from '@/lib/api-errors';
 import { z } from 'zod';
 
 const dailyRoutineSchema = z.object({
-  time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
-  title: z.string().min(1).max(120),
-  description: z.string().max(500).optional(),
+  time: z.string().max(40).optional().nullable(),
+  title: z.string().max(120).optional().nullable(),
+  description: z.string().max(500).optional().nullable(),
+  icon: z.string().max(40).optional().nullable(),
   order: z.number().int().nonnegative().optional(),
 });
 
