@@ -23,16 +23,5 @@ export async function POST(request: Request) {
 
   await prisma.message.create({ data: { name: answers.name || '', email: answers.email || null, phone: answers.phone || '', message: answers.message || '', answers } });
 
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-  if (token && chatId) {
-    const escapeHtml = (value: string) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const text = ['<b>Жаңы кабар</b>', '', ...config.fields.filter((field) => answers[field.name]).map((field) => `<b>${escapeHtml(field.label)}:</b> ${escapeHtml(answers[field.name])}`)].join('\n');
-    try {
-      await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }) });
-    } catch (error) {
-      console.error('[contact] Telegram notification failed', error);
-    }
-  }
   return NextResponse.json({ ok: true }, { status: 201 });
 }

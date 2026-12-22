@@ -9,6 +9,8 @@ const fallbackConfig: FormConfig = {
   title: 'Бизге жазыңыз', subtitle: 'Суроолоруңузга жооп беребиз', buttonText: 'Кабар жөнөтүү', successMessage: 'Кабарыңыз жөнөтүлдү. Жакында байланышабыз!', fields: [],
 };
 
+const WHATSAPP_NUMBER = '996501041617';
+
 export function ContactForm() {
   const [config, setConfig] = useState<FormConfig>(fallbackConfig);
   const [answers, setAnswers] = useState<Record<string, string>>({});
@@ -16,6 +18,7 @@ export function ContactForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState('');
 
   useEffect(() => {
     fetch('/api/form-config', { cache: 'no-store' })
@@ -36,12 +39,24 @@ export function ContactForm() {
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
-    setSubmitting(true); setStatus('idle');
+    const text = config.fields
+      .map((field) => [field.label, answers[field.name]?.trim()])
+      .filter(([, value]) => value)
+      .map(([label, value]) => `${label}: ${value}`)
+      .join('\n');
+    const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    // Opened before the request: browsers block windows opened after an await
+    const chat = window.open('', '_blank');
+    if (chat) chat.opener = null;
+
+    setSubmitting(true); setStatus('idle'); setWhatsappUrl(url);
     try {
       const response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ answers }) });
       if (!response.ok) throw new Error('Unable to submit contact form');
       setStatus('success'); setAnswers({});
+      chat?.location.replace(url);
     } catch {
+      chat?.close();
       setStatus('error');
     } finally {
       setSubmitting(false);
@@ -54,8 +69,8 @@ export function ContactForm() {
     <form onSubmit={submit} className="rounded-3xl border border-gold/15 bg-white p-7 shadow-luxury">
       <h3 className="text-xl font-bold text-navy">{config.title}</h3>
       <p className="mt-1 text-sm text-slate-400">{config.subtitle}</p>
-      {status === 'success' && <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{config.successMessage}</div>}
-      {status === 'error' && <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">Ката кетти. Кайра аракет кылыңыз же WhatsApp аркылуу жазыңыз.</div>}
+      {status === 'success' && <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">{config.successMessage}<a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block font-bold underline">WhatsApp аркылуу жөнөтүү</a></div>}
+      {status === 'error' && <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">Ката кетти. Кайра аракет кылыңыз же WhatsApp аркылуу жазыңыз.<a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block font-bold underline">WhatsApp аркылуу жөнөтүү</a></div>}
       <div className="mt-6 grid gap-3">
         {!loading && config.fields.map((field) => <div key={field.id}>
           {field.type === 'textarea' ? <textarea rows={4} className={input} placeholder={field.label} required={field.required} value={answers[field.name] || ''} onChange={(event) => setAnswers((value) => ({ ...value, [field.name]: event.target.value }))} /> : <input type={field.type === 'phone' ? 'tel' : field.type} className={input} placeholder={field.label} required={field.required} value={answers[field.name] || ''} onChange={(event) => setAnswers((value) => ({ ...value, [field.name]: event.target.value }))} />}
