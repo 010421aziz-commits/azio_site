@@ -10,9 +10,7 @@ Production-ready Quran Academy website built with Next.js 15, TypeScript, Tailwi
 4. Seed the admin account and academy information: `npm run db:seed`.
 5. Start locally: `npm run dev`.
 
-For production startup, set `ADMIN_EMAIL` (defaults to `010421aziz@gmail.com`) and a strong `ADMIN_PASSWORD` in the deployment environment. The `start` script applies pending migrations and creates the admin account only when that email does not already exist; it never overwrites an existing admin password.
-
-Initial admin account: `admin@quranacademy.kg` / `ChangeMe123!`. Change this credential before deployment.
+To create the first admin, set `ADMIN_EMAIL` and a strong `ADMIN_PASSWORD` before `npm run db:seed`. Seeding only fills what is missing; it never overwrites an existing admin or edited content.
 
 ## Content management
 
@@ -22,5 +20,5 @@ Set `UPLOAD_PATH` to your persistent storage directory for a deployment target. 
 
 ## Deployment
 
-`npm run build` generates Prisma Client then builds the production app. Configure the same environment variables on Vercel, Railway, Render or your Supabase-connected host. Run `npm run db:push` as part of first deployment/database provisioning.
+`npm run build` generates Prisma Client then builds the production app; it does not change the database. Configure the same environment variables on Vercel, Railway, Render or your Supabase-connected host. Run `npm run db:push` as part of first deployment/database provisioning.
 

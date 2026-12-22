@@ -2,11 +2,11 @@ import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const db = new PrismaClient();
-const email = process.env.ADMIN_EMAIL || '010421aziz@gmail.com';
+const email = process.env.ADMIN_EMAIL;
 const password = process.env.ADMIN_PASSWORD;
 
 async function main() {
-  if (!password) throw new Error('ADMIN_PASSWORD is required to start the application');
+  if (!email || !password) throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD are required');
 
   const existing = await db.admin.findUnique({ where: { email } });
   if (existing) {
