@@ -84,8 +84,9 @@ export function Teachers({ title, teachers }: { title: string; teachers: SiteDat
     <section id="teachers" className="section bg-ink">
       <div className="container-x">
         <Title>{c(title)}</Title>
-        {/* Расстояние между листами — это пауза: устаз остаётся на экране целиком, пока не подъедет следующий. */}
-        <div className="space-y-[calc(var(--screen)*0.45)]">
+        {/* Расстояние между листами — это пауза: устаз остаётся на экране целиком, пока не подъедет следующий.
+            На телефоне она короткая, почти как у программ ниже, чтобы не листать слишком долго. */}
+        <div className="space-y-[calc(var(--screen)*0.14)] lg:space-y-[calc(var(--screen)*0.45)]">
           {teachers.map((teacher, index) => (
             <article key={teacher.id} style={{ top: `calc(4.75rem + ${index * peek}px)`, height }}
               className={`sticky flex min-h-[400px] flex-col overflow-hidden rounded-3xl shadow-[0_-14px_40px_rgba(6,13,31,.35)] lg:max-h-[680px] lg:flex-row ${sheets[index % sheets.length]}`}>
