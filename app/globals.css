@@ -5,6 +5,11 @@
 html { scroll-behavior: smooth; position: relative; }
 body { background: #F8F5EE; color: #1a1a2e; font-family: var(--font-inter), Arial, sans-serif; }
 #top h1, #top h2, #top h3 { font-family: var(--font-lora), Georgia, serif; }
+/* Арабская версия: у насха высокие буквы, строкам нужно больше места. */
+#top[lang='ar'] { font-family: var(--font-plex-arabic), var(--font-inter), Arial, sans-serif; }
+#top[lang='ar'] h1, #top[lang='ar'] h2, #top[lang='ar'] h3, #top[lang='ar'] .font-display { font-family: var(--font-amiri), serif; }
+#top[lang='ar'] dd.font-display { font-family: var(--font-lora), Georgia, serif; }
+#top[lang='ar'] h1, #top[lang='ar'] h2, #top[lang='ar'] h3 { line-height: 1.5; }
 ::selection { background: #D4AF37; color: #fff; }
 
 .container-x { @apply mx-auto w-full max-w-7xl px-5 sm:px-8; }

@@ -3,6 +3,8 @@
 const HOLD = 1800; // столько новое движение вниз не принимается, чтобы открытие книги было видно
 const WHEEL_GAP = 180; // пауза между событиями колеса, после которой движение считается новым
 const WHEEL_MAX = 3500; // непрерывное вращение колеса не держим дольше
+// Слушатели, которые могут отменить прокрутку, заставляют телефон ждать скрипт на каждом движении пальца,
+// и страница отстаёт от него. Поэтому они включены только возле закрытой книги, дальше прокрутка целиком у браузера.
 const KEYS = ['ArrowDown', 'PageDown', ' '];
 
 export function holdAtOpenBook(getStop: () => number) {
@@ -12,6 +14,10 @@ export function holdAtOpenBook(getStop: () => number) {
   let wheelLast = 0;
   let touch: { x: number; y: number; guarded: boolean; blocked: boolean; sideways: boolean } | null = null;
 
+  let attached = false;
+  let holdTimer = 0;
+  let wheelTimer = 0;
+
   const before = () => window.scrollY < getStop() - 2;
   const holding = () => performance.now() < holdUntil;
   const atStop = () => Math.abs(window.scrollY - getStop()) <= 2;
@@ -19,6 +25,10 @@ export function holdAtOpenBook(getStop: () => number) {
   const stopHere = () => {
     holdUntil = performance.now() + HOLD;
     window.scrollTo({ top: getStop(), behavior: 'instant' });
+    window.clearTimeout(holdTimer);
+    window.clearTimeout(wheelTimer);
+    holdTimer = window.setTimeout(sync, HOLD + 20);
+    wheelTimer = window.setTimeout(() => { wheelHeld = false; sync(); }, WHEEL_MAX + 20);
   };
 
   const onTouchStart = (event: TouchEvent) => {
@@ -38,7 +48,7 @@ export function holdAtOpenBook(getStop: () => number) {
     event.preventDefault();
     if (down > 8) { touch.blocked = true; stopHere(); }
   };
-  const onTouchEnd = (event: TouchEvent) => { if (!event.touches.length) touch = null; };
+  const onTouchEnd = (event: TouchEvent) => { if (!event.touches.length) { touch = null; sync(); } };
 
   const onWheel = (event: WheelEvent) => {
     if (event.ctrlKey || event.deltaY <= 0) { if (event.deltaY < 0) wheelHeld = false; return; }
@@ -65,18 +75,34 @@ export function holdAtOpenBook(getStop: () => number) {
   };
 
   const active = { passive: false } as const;
-  window.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, active);
-  window.addEventListener('touchend', onTouchEnd);
-  window.addEventListener('touchcancel', onTouchEnd);
-  window.addEventListener('wheel', onWheel, active);
+  const passive = { passive: true } as const;
+  function detach() {
+    attached = false;
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('wheel', onWheel);
+  }
+  function sync() {
+    const needed = before() || holding() || wheelHeld || Boolean(touch?.blocked);
+    if (needed === attached) return;
+    if (!needed) { detach(); return; }
+    attached = true;
+    window.addEventListener('touchmove', onTouchMove, active);
+    window.addEventListener('wheel', onWheel, active);
+  }
+  sync();
+  window.addEventListener('scroll', sync, passive);
+  window.addEventListener('touchstart', onTouchStart, passive);
+  window.addEventListener('touchend', onTouchEnd, passive);
+  window.addEventListener('touchcancel', onTouchEnd, passive);
   window.addEventListener('keydown', onKey);
   return () => {
+    window.clearTimeout(holdTimer);
+    window.clearTimeout(wheelTimer);
+    detach();
+    window.removeEventListener('scroll', sync);
     window.removeEventListener('touchstart', onTouchStart);
-    window.removeEventListener('touchmove', onTouchMove);
     window.removeEventListener('touchend', onTouchEnd);
     window.removeEventListener('touchcancel', onTouchEnd);
-    window.removeEventListener('wheel', onWheel);
     window.removeEventListener('keydown', onKey);
   };
 }

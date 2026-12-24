@@ -49,7 +49,7 @@ export function ContactForm({ config }: { config: NonNullable<SiteData['form']> 
     }
   };
 
-  const input = 'w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-800 placeholder:text-slate-500 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20';
+  const input = 'w-full rtl:text-right rounded-xl border border-slate-200 bg-white px-4 py-3.5 text-base text-slate-800 placeholder:text-slate-500 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20';
 
   return (
     <form onSubmit={submit} className="rounded-3xl border border-gold/15 bg-white p-7 shadow-luxury sm:p-10">

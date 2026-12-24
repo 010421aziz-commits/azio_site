@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from 'next';
-import { Amiri, Amiri_Quran, Aref_Ruqaa, Inter, Lora, Scheherazade_New } from 'next/font/google';
+import { Amiri, Amiri_Quran, Aref_Ruqaa, IBM_Plex_Sans_Arabic, Inter, Lora, Scheherazade_New } from 'next/font/google';
 import './globals.css';
 
 // cyrillic-ext нужен для кыргызских букв ң, ө, ү; latin-ext — для турецких ğ, ş, İ.
@@ -14,6 +14,9 @@ const ruqaa = Aref_Ruqaa({ subsets: ['arabic'], weight: '700', variable: '--font
 // Книжный насх с точной расстановкой огласовок для хадиса.
 const scheherazade = Scheherazade_New({ subsets: ['arabic'], weight: '700', variable: '--font-scheherazade', display: 'swap' });
 
+// Обычный текст арабской версии сайта; остальным языкам не нужен.
+const plexArabic = IBM_Plex_Sans_Arabic({ subsets: ['arabic'], weight: ['400', '700'], variable: '--font-plex-arabic', display: 'swap', preload: false });
+
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: { default: 'Куран Академия | Бишкек', template: '%s | Куран Академия' },
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ky" className={`${inter.variable} ${lora.variable} ${amiri.variable} ${ruqaa.variable} ${scheherazade.variable} ${amiriQuran.variable}`}>
+    <html lang="ky" className={`${inter.variable} ${lora.variable} ${amiri.variable} ${ruqaa.variable} ${scheherazade.variable} ${plexArabic.variable} ${amiriQuran.variable}`}>
       <body>{children}</body>
     </html>
   );

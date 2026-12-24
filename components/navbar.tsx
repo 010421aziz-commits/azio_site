@@ -25,7 +25,7 @@ export function Navbar({ logo }: { logo: string }) {
   const [open, setOpen] = useState(false);
   const links = [[t.about, '#about'], [t.teachers, '#teachers'], [t.programs, '#programs'], [t.routine, '#routine'], [t.gallery, '#gallery']];
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-night/95 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-night">
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <a href="#top" className="flex items-center gap-3">
           {logo && <img {...photo(logo, '40px')} alt="" className="h-10 w-10 rounded-full border border-gold/60 object-cover" />}
