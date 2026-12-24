@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { LangContext, getUI } from '@/lib/i18n';
 import { dirOf, type Lang } from '@/lib/i18n-langs';
+import { SEO, langPath } from '@/lib/seo';
 import type { SiteData } from '@/lib/site-data';
 import { Navbar } from './navbar';
 import { Hero } from './hero';
@@ -19,6 +20,9 @@ export function Home({ data, initialLang }: { data: SiteData; initialLang: Lang 
   const change = (next: Lang) => {
     setLang(next);
     document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`;
+    // У каждого языка свой адрес. Меняем его без перезагрузки, чтобы страница осталась на том же месте.
+    window.history.replaceState(null, '', langPath(next) + window.location.search + window.location.hash);
+    document.title = SEO[next].title;
   };
 
   return (
