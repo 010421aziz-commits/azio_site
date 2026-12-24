@@ -26,10 +26,19 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+// Запоминает высоту экрана до первого показа страницы. Панель адреса её не меняет: пересчёт только
+// при повороте телефона, в самом верху страницы (там прыгать нечему) и на компьютере.
+const screenHeight = `(function(){var d=document.documentElement,w=0,fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+function measure(){var p=document.createElement('div');p.style.cssText='position:absolute;visibility:hidden;width:0;height:100svh';document.body.appendChild(p);var h=p.offsetHeight||innerHeight;p.remove();if(h<200)return;d.style.setProperty('--screen',h+'px');w=d.clientWidth}
+measure();addEventListener('resize',function(){if(fine||d.clientWidth!==w||scrollY<2)measure()})})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ky" className={`${inter.variable} ${lora.variable} ${amiri.variable} ${ruqaa.variable} ${scheherazade.variable} ${plexArabic.variable} ${amiriQuran.variable}`}>
-      <body>{children}</body>
+    <html lang="ky" suppressHydrationWarning className={`${inter.variable} ${lora.variable} ${amiri.variable} ${ruqaa.variable} ${scheherazade.variable} ${plexArabic.variable} ${amiriQuran.variable}`}>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: screenHeight }} />
+        {children}
+      </body>
     </html>
   );
 }

@@ -46,8 +46,8 @@ export function Hero({ settings }: { settings: SiteData['settings'] }) {
   }), []);
 
   return (
-    <section ref={section} className="relative h-[160svh] bg-night" data-open={open}>
-      <div className="sticky top-0 h-[100svh] min-h-[540px] overflow-hidden">
+    <section ref={section} className="relative h-[calc(var(--screen)*1.6)] bg-night" data-open={open}>
+      <div className="sticky top-0 h-[var(--screen)] min-h-[540px] overflow-hidden">
         <div aria-hidden="true" className="hero-sky" />
         {!failed && <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}><QuranScene open={open} still={still} onReady={onReady} onFail={onFail} onUse={onUse} onZoom={setZoomed} /></div>}
         {!failed && <p className={`pointer-events-none absolute bottom-5 left-[73.5%] hidden -translate-x-1/2 text-sm text-white/65 transition-opacity duration-700 lg:block ${open && ready && !used ? 'opacity-100 [transition-delay:4s]' : 'opacity-0'}`}>{t.bookHint}</p>}

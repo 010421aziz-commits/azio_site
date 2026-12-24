@@ -79,13 +79,13 @@ export function Teachers({ title, teachers }: { title: string; teachers: SiteDat
   // «Устаз» в статистике — это число учителей, а на карточке — один учитель, поэтому перевод отдельный.
   // Карточка занимает около двух третей экрана, следующая ложится поверх неё.
   const peek = 8;
-  const height = `min(68svh, calc(100svh - 5.75rem - ${(teachers.length - 1) * peek}px))`;
+  const height = `min(calc(var(--screen) * 0.68), calc(var(--screen) - 5.75rem - ${(teachers.length - 1) * peek}px))`;
   return (
     <section id="teachers" className="section bg-ink">
       <div className="container-x">
         <Title>{c(title)}</Title>
         {/* Расстояние между листами — это пауза: устаз остаётся на экране целиком, пока не подъедет следующий. */}
-        <div className="space-y-[45svh]">
+        <div className="space-y-[calc(var(--screen)*0.45)]">
           {teachers.map((teacher, index) => (
             <article key={teacher.id} style={{ top: `calc(4.75rem + ${index * peek}px)`, height }}
               className={`sticky flex min-h-[400px] flex-col overflow-hidden rounded-3xl shadow-[0_-14px_40px_rgba(6,13,31,.35)] lg:max-h-[680px] lg:flex-row ${sheets[index % sheets.length]}`}>
@@ -139,7 +139,7 @@ export function Programs({ title, programs }: { title: string; programs: SiteDat
           {programs.map((program, index) => {
             const Icon = programIcons[program.icon] ?? BookOpen;
             return (
-              <article key={program.id} style={{ top: `calc(5rem + ${index * 14}px)` }} className={`sticky flex min-h-[54svh] flex-col justify-between gap-10 rounded-3xl p-7 shadow-[0_-14px_40px_rgba(6,13,31,.28)] sm:p-12 ${sheets[index % sheets.length]}`}>
+              <article key={program.id} style={{ top: `calc(5rem + ${index * 14}px)` }} className={`sticky flex min-h-[calc(var(--screen)*0.54)] flex-col justify-between gap-10 rounded-3xl p-7 shadow-[0_-14px_40px_rgba(6,13,31,.28)] sm:p-12 ${sheets[index % sheets.length]}`}>
                 <div className="flex items-start justify-between gap-6">
                   <h3 className="text-3xl font-bold leading-tight text-navy sm:text-5xl lg:text-6xl">{c(program.title)}</h3>
                   <Icon aria-hidden="true" strokeWidth={1.25} className="h-10 w-10 shrink-0 text-navy sm:h-16 sm:w-16" />

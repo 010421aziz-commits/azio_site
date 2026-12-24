@@ -81,7 +81,7 @@ function GallerySection({ title, images: all }: GalleryProps) {
         <div ref={track} style={{ transform: `translate3d(${-offset}px, 0, 0)` }} className="flex w-max gap-6 px-5 transition-transform duration-700 ease-out sm:px-8 lg:gap-6">
           {images.map((src, i) => (
             <button key={src} type="button" aria-label={`${t.photo} ${i + 1}. ${t.galleryHint}`} onClick={() => setSelected(i)} onFocus={(event) => { if (event.currentTarget.matches(':focus-visible')) setIndex(i); }}
-              className={`group relative h-[78vw] w-[calc(100vw-2.5rem)] shrink-0 overflow-hidden rounded-3xl bg-cream-2 sm:h-[52svh] sm:max-h-[640px] ${i % 3 === 1 ? 'sm:w-[340px] lg:w-[400px]' : 'sm:w-[560px] lg:w-[760px]'}`}>
+              className={`group relative h-[78vw] w-[calc(100vw-2.5rem)] shrink-0 overflow-hidden rounded-3xl bg-cream-2 sm:h-[calc(var(--screen)*0.52)] sm:max-h-[640px] ${i % 3 === 1 ? 'sm:w-[340px] lg:w-[400px]' : 'sm:w-[560px] lg:w-[760px]'}`}>
               <Photo src={src} eager={near && i <= index + 2} sizes="(min-width: 1024px) 760px, 80vw" onGone={() => setGone((list) => [...list, src])} alt={`${t.photoAlt}, ${i + 1}`} className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
             </button>
           ))}
