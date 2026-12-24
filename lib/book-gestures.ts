@@ -20,7 +20,8 @@ export function createGestures(element: HTMLElement, { canFlip, flip, onUse }: O
   const front = () => Math.round(spin.yaw / TURN) * TURN;
 
   const onDown = (event: PointerEvent) => {
-    if (!event.isPrimary) { drag = null; return; }
+    // Второй палец приближает книгу (book-zoom), вращение на этом заканчивается.
+    if (!event.isPrimary) { drag = null; speed.yaw = speed.tilt = 0; element.style.cursor = ''; return; }
     if (event.button !== 0) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, lastY: event.clientY, time: event.timeStamp, lastTime: event.timeStamp, active: false, facing: Math.abs(spin.yaw - front()) < 0.8 };
   };

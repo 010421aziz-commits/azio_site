@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { createGestures } from '@/lib/book-gestures';
+import { createZoom } from '@/lib/book-zoom';
 import { BOOK, STOPS, buildBook, smooth } from '@/lib/quran-book';
 import { createBookMaterials } from '@/lib/quran-textures';
 
@@ -22,11 +23,11 @@ function glowTexture() {
   return new THREE.CanvasTexture(element);
 }
 
-export default function QuranScene({ open, still, onReady, onFail, onUse }: { open: boolean; still: boolean; onReady: () => void; onFail: () => void; onUse: () => void }) {
+export default function QuranScene({ open, still, onReady, onFail, onUse, onZoom }: { open: boolean; still: boolean; onReady: () => void; onFail: () => void; onUse: () => void; onZoom: (zoomed: boolean) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const openRef = useRef(open);
-  const callbacks = useRef({ onReady, onFail, onUse });
-  useEffect(() => { openRef.current = open; callbacks.current = { onReady, onFail, onUse }; });
+  const callbacks = useRef({ onReady, onFail, onUse, onZoom });
+  useEffect(() => { openRef.current = open; callbacks.current = { onReady, onFail, onUse, onZoom }; });
 
   useEffect(() => {
     const container = host.current;
@@ -95,6 +96,14 @@ export default function QuranScene({ open, still, onReady, onFail, onUse }: { op
 
       let distanceClosed = 8;
       let distanceOpen = 8;
+      const frameBox = { width: 1, height: 1, x: 0, y: 0 };
+      let zoom: ReturnType<typeof createZoom> | null = null;
+      // Приближение показывает часть того же кадра крупнее, поэтому книга не искажается.
+      const applyView = () => {
+        const { scale, x, y } = zoom?.view ?? { scale: 1, x: 0, y: 0 };
+        const { width, height } = frameBox;
+        camera.setViewOffset(width, height, frameBox.x - x / scale, frameBox.y - y / scale, width / scale, height / scale);
+      };
       const resize = () => {
         const width = container.clientWidth;
         const height = container.clientHeight;
@@ -104,7 +113,9 @@ export default function QuranScene({ open, still, onReady, onFail, onUse }: { op
         // Книга занимает свою часть экрана: справа на компьютере, сверху на телефоне. Текст рядом, не поверх.
         const wide = window.matchMedia('(min-width: 1024px)').matches;
         const area = wide ? { x: 0.735, y: 0.53, w: 0.51, h: 0.84 } : height < 720 ? { x: 0.5, y: 0.29, w: 0.84, h: 0.35 } : { x: 0.5, y: 0.31, w: 0.96, h: 0.43 };
-        camera.setViewOffset(width, height, (0.5 - area.x) * width, (0.5 - area.y) * height, width, height);
+        Object.assign(frameBox, { width, height, x: (0.5 - area.x) * width, y: (0.5 - area.y) * height });
+        zoom?.reset();
+        applyView();
         const visible = 2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
         const fit = (w: number, h: number) => Math.max(h / (visible * area.h), w / (visible * camera.aspect * area.w)) + 0.5;
         distanceClosed = fit(BOOK.width * 1.15, BOOK.height * (wide ? 1.04 : 1.12));
@@ -132,6 +143,8 @@ export default function QuranScene({ open, still, onReady, onFail, onUse }: { op
         flip: (direction) => { stop = Math.max(first(), Math.min(STOPS.last, stop + direction)); },
         onUse: () => { if (openRef.current) callbacks.current.onUse(); },
       });
+
+      zoom = createZoom(container, (zoomed) => { callbacks.current.onZoom(zoomed); if (zoomed && openRef.current) callbacks.current.onUse(); });
 
       let frame = 0;
       let last = 0;
@@ -163,11 +176,14 @@ export default function QuranScene({ open, still, onReady, onFail, onUse }: { op
           wasOpen = isOpen;
           stop = isOpen ? STOPS.yasin : STOPS.closed;
           gestures.toFront();
+          zoom?.reset();
         }
         const raised = advance(stop, delta, still);
         lift += (raised - lift) * Math.min(1, delta * 3);
         const progress = getOpen();
         gestures.update(delta);
+        zoom?.update(delta);
+        applyView();
         shown = Math.min(1, shown + delta / 1.6);
         look.x += (pointer.x - look.x) * Math.min(1, delta * 3);
         look.y += (pointer.y - look.y) * Math.min(1, delta * 3);
@@ -201,7 +217,8 @@ export default function QuranScene({ open, still, onReady, onFail, onUse }: { op
       // Вне экрана книга не рисуется и не тратит батарею.
       const visibility = new IntersectionObserver(([entry]) => {
         cancelAnimationFrame(frame);
-        if (entry.isIntersecting) { last = 0; frame = requestAnimationFrame(render); }
+        if (!entry.isIntersecting) zoom?.reset();
+        else { last = 0; frame = requestAnimationFrame(render); }
       });
       visibility.observe(container);
 
@@ -213,6 +230,7 @@ export default function QuranScene({ open, still, onReady, onFail, onUse }: { op
         visibility.disconnect();
         resizeObserver.disconnect();
         gestures.dispose();
+        zoom?.dispose();
         window.removeEventListener('pointermove', onPointer);
         renderer.domElement.removeEventListener('webglcontextlost', onLost);
         book.traverse((object) => { if (object instanceof THREE.Mesh) object.geometry.dispose(); });

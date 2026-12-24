@@ -11,7 +11,7 @@ import type { SiteData } from '@/lib/site-data';
 
 // 3D загружается отдельно, чтобы текст появился сразу.
 const QuranScene = dynamic(() => import('./quran-scene').catch(() => ({ default: SceneUnavailable })), { ssr: false });
-function SceneUnavailable({ onFail }: { onFail: () => void; onUse: () => void }) {
+function SceneUnavailable({ onFail }: { onFail: () => void; onUse: () => void; onZoom: (zoomed: boolean) => void }) {
   useEffect(onFail, [onFail]);
   return null;
 }
@@ -26,6 +26,7 @@ export function Hero({ settings }: { settings: SiteData['settings'] }) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [used, setUsed] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const section = useRef<HTMLElement>(null);
   const onReady = useCallback(() => setReady(true), []);
   const onUse = useCallback(() => setUsed(true), []);
@@ -48,12 +49,13 @@ export function Hero({ settings }: { settings: SiteData['settings'] }) {
     <section ref={section} className="relative h-[160svh] bg-night" data-open={open}>
       <div className="sticky top-0 h-[100svh] min-h-[540px] overflow-hidden">
         <div aria-hidden="true" className="hero-sky" />
-        {!failed && <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}><QuranScene open={open} still={still} onReady={onReady} onFail={onFail} onUse={onUse} /></div>}
+        {!failed && <div className={`absolute inset-0 transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}><QuranScene open={open} still={still} onReady={onReady} onFail={onFail} onUse={onUse} onZoom={setZoomed} /></div>}
         {!failed && <p className={`pointer-events-none absolute bottom-5 left-[73.5%] hidden -translate-x-1/2 text-sm text-white/65 transition-opacity duration-700 lg:block ${open && ready && !used ? 'opacity-100 [transition-delay:4s]' : 'opacity-0'}`}>{t.bookHint}</p>}
         {failed && <div aria-hidden="true" className="hero-cover"><span lang="ar" dir="rtl">القرآن الكريم</span></div>}
 
+        {/* Пока Коран приближён, текст спрятан и не мешает читать. */}
         {/* Книга всегда справа, поэтому и на арабском текст стоит слева от неё. */}
-        <div dir="ltr" className="container-x pointer-events-none relative z-10 flex h-full items-end pb-10 lg:items-center lg:pb-0 lg:pt-16">
+        <div dir="ltr" inert={zoomed} className={`container-x pointer-events-none relative z-10 flex h-full items-end pb-10 transition-opacity duration-500 lg:items-center lg:pb-0 lg:pt-16 ${zoomed ? 'opacity-0' : 'opacity-100'}`}>
           <div dir={dirOf(lang)} className="grid w-full lg:w-[46%]">
             {/* Книга закрыта: хадис */}
             <div inert={open} className={`hero-stage ${open ? 'hero-stage-before' : 'pointer-events-auto'}`}>
