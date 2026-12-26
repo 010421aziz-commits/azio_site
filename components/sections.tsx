@@ -218,9 +218,12 @@ export function Footer() {
   const { c, t } = useLang();
   return (
     <footer className="bg-night py-12 text-white/70">
-      <div className="container-x flex flex-col gap-3 pr-20 rtl:pl-20 rtl:pr-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="container-x flex flex-col gap-3 !pe-20 sm:flex-row sm:!pe-24 2xl:!pe-8 sm:items-center sm:justify-between">
         <b className="font-display text-lg text-white">{c('Куран Академия')}</b>
-        <p className="text-sm" suppressHydrationWarning>© {new Date().getFullYear()} {t.rights}</p>
+        <div className="space-y-1 text-sm sm:text-end">
+          <p suppressHydrationWarning>© {new Date().getFullYear()} {t.rights}</p>
+          <p>{t.madeBy}: {t.developer}</p>
+        </div>
       </div>
     </footer>
   );
